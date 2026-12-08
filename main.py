@@ -258,7 +258,7 @@ class CollegeBasketballPipeline:
 
 def run_pipeline():
     team = CollegeBasketballPipeline(8)
-    data = team.extract_teams_data()
+    data, name = team.extract_teams_data()
     schedule = team.extract_teams_schedule()
     filtered_schedule = team.filter_teams_schedule()
     team.pull_team_statistics()
