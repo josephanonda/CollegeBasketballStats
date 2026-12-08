@@ -41,7 +41,7 @@ class CollegeBasketballPipeline:
         self.team_record = self.data["team"]["recordSummary"]
         print(f"Team name: {self.team_name}")
         print(f"Team record: {self.team_record}")
-        return self.data
+        return self.data, self.team_name
 
 
     def extract_teams_schedule(self) -> pd.DataFrame:
