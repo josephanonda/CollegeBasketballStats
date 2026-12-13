@@ -3,11 +3,20 @@ import numpy as np
 import psycopg2
 import os
 from dotenv import load_dotenv
+from extract_data import CollegeBasketballPipeline
 pd.set_option("display.max_columns", 50)
 
 class CollegeBasketballStatistics:
 
+    def __init__(self, team_id):
+        self.team_id = team_id
+
     def get_raw_data(self):
+
+        # Get team name
+        college = CollegeBasketballPipeline(self.team_id)
+        self.team_data, self.team_name = college.extract_teams_data()
+
         # Get raw box score data from database
         # Get data and load it into a pandas dataframe
         # Establish SQL connection to load the data
@@ -28,7 +37,7 @@ class CollegeBasketballStatistics:
                 port = port
             ) as conn:
                 with conn.cursor() as cuzz:
-                    cuzz.execute("SELECT * FROM arkansas_razorbacks;")
+                    cuzz.execute(f"SELECT * FROM {self.team_name};")
 
                     rows = cuzz.fetchall()
                     columns = [desc[0] for desc in cuzz.description]
@@ -79,11 +88,6 @@ class CollegeBasketballStatistics:
             'fastbreakpoints', 'pointsinpaint', 'fouls', 'largestlead',
             'leadchanges', 'leadpercentage']
         data[columns_to_int] = data[columns_to_int].astype(int)
-        print(data)
 
         return data
 
-stats = CollegeBasketballStatistics()
-rows, columns = stats.get_raw_data()
-college_data = stats.load_raw_data_to_dataframe(rows, columns)
-college_data_df = stats.transform_data(college_data)
